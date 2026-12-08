@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quentin Deyna Portfolio</title>
+<meta name="claude:search" content="A personal engineering portfolio with a vertical project timeline on the left and project details in the centre. An About view introduces the engineer, with highlights, talks, experience, skills and contact links. Projects cover robotics, mechatronics, special machines and simulation digital twins, with photo galleries. Similar to a CV website or an online résumé with a timeline.">
+<meta name="description" content="Quentin Deyna, senior robotics and mechatronics engineer in Strasbourg. Industrial digital twins in NVIDIA Isaac Sim connected to real control stacks, founder of DNA Systems.">
+<meta property="og:title" content="Quentin Deyna, robotics engineer and digital twins">
+<meta property="og:description" content="Industrial digital twins in Isaac Sim, connected to PLCs, ROS 2 and real hardware. Projects, talks and experience.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-height timeline on the left (newest at top, grouped Now / Kickmaker / Before), About view or project detail in the centre. */
+:root{
+  --bg:#f1f2ef; --surface:#ffffff; --ink:#14181d; --muted:#586069; --line:#d3d8d4;
+  --accent:#1d4ed8; --accent-soft:#e2e9fb;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1317; --surface:#171c22; --ink:#e7ebee; --muted:#95a1ac; --line:#29313a;
+    --accent:#8aa8ff; --accent-soft:#1b2640; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1317; --surface:#171c22; --ink:#e7ebee; --muted:#95a1ac; --line:#29313a;
+  --accent:#8aa8ff; --accent-soft:#1b2640; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55}
+button{font:inherit;color:inherit}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<style>
+.app{height:100%;display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr)}
+.rail{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding:20px 0 12px 24px}
+.who{padding-right:20px;margin-bottom:8px}
+.me{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:6px 10px;margin-left:-10px;border-radius:8px}
+.me:focus-visible{outline:2px solid var(--accent)}
+.me.on{background:var(--accent-soft)}
+.me h1{font-size:20px;line-height:1.2;margin:0;font-weight:600;letter-spacing:-.01em}
+.me span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.me.on h1{color:var(--accent)}
+.contact{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:13px}
+.contact a{text-decoration:none}
+.contact a:hover{text-decoration:underline}
+.legend{display:flex;gap:14px;margin:8px 0 0;font:400 11px var(--font-mono);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);display:inline-block}
+.dia{width:9px;height:9px;background:var(--accent);transform:rotate(45deg);display:inline-block}
+.timeline{list-style:none;margin:0;padding:0;flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.timeline::before{content:"";position:absolute;left:5px;top:24px;bottom:10px;width:1px;background:var(--line)}
+.timeline li{flex:1 1 0;min-height:0;display:flex}
+.timeline li.grp{flex:0 0 auto;padding:8px 12px 3px 25px;font-size:12px;font-weight:600;color:var(--muted);position:relative;background:var(--bg)}
+.timeline li.grp:first-child{padding-top:2px}
+.timeline li.grp b{color:var(--accent);font-weight:600}
+.item{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:11px minmax(0,1fr);column-gap:14px;align-items:center;width:100%;padding:0 12px 0 0;position:relative;border-radius:6px 0 0 6px}
+.item:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.node{width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--ink);position:relative;z-index:1;transition:background .15s,transform .15s,border-color .15s}
+.item[data-kind="milestone"] .node{border-radius:1px;transform:rotate(45deg) scale(.86);border-color:var(--accent)}
+.item[data-old] .node{border-color:var(--muted)}
+.item[data-old] .what{font-weight:400}
+.item.on .node{background:var(--accent);border-color:var(--accent);transform:scale(1.25)}
+.item[data-kind="milestone"].on .node{transform:rotate(45deg) scale(1.1)}
+.item.on{background:linear-gradient(90deg,transparent 0,var(--accent-soft) 14px)}
+.txt{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.when{font:400 11px/1.2 var(--font-mono);color:var(--muted);white-space:nowrap}
+.what{font-size:13.5px;line-height:1.25;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item.on .what{color:var(--accent)}
+.live{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (max-height:860px){
+  .txt{flex-direction:row;align-items:baseline;gap:10px}
+  .when{flex:0 0 96px;overflow:hidden;text-overflow:ellipsis}
+  .legend{display:none}
+  .rail{padding-top:12px}
+  .timeline li.grp{padding-top:5px;padding-bottom:1px}
+}
+</style>
+<main class="app">
+  <nav class="rail" aria-label="Portfolio navigation">
+    <div class="who">
+      <button class="me" id="me" type="button"><h1>Quentin Deyna</h1><span>Robotics, mechatronics and digital twins</span></button>
+      <div class="contact">
+        <a href="mailto:quentin@dnasystems.io">quentin@dnasystems.io</a>
+        <a href="https://www.linkedin.com/in/quentindeyna/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+      <div class="legend"><span><i class="dot"></i>Project</span><span><i class="dia"></i>Talk or media</span></div>
+    </div>
+    <ol class="timeline" id="timeline"></ol>
+  </nav>
+  <section class="stage" id="stage" aria-live="polite"></section>
+</main>
+
+<style>
+.stage{overflow:auto;min-height:0;padding:34px clamp(20px,4vw,56px) 48px}
+.card{max-width:880px;margin:0 auto;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 13px var(--font-body);color:var(--accent);margin:0 0 10px}
+.meta span+span{color:var(--muted)}
+.card h2{font-size:clamp(26px,3.2vw,38px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;font-weight:600;text-wrap:balance}
+.card h3{font-size:17px;margin:30px 0 10px;font-weight:600}
+.lead{font-size:18px;line-height:1.5;margin:0 0 20px;max-width:65ch;text-wrap:pretty}
+.intro p{font-size:17px;max-width:66ch;margin:0 0 12px;text-wrap:pretty}
+.points{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:10px;max-width:68ch}
+.points li{padding-left:18px;position:relative;font-size:15.5px}
+.points li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:1px;background:var(--accent)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.tags li{font:400 12px var(--font-mono);padding:3px 9px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.links a,.links button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:500;font-size:14px;border:0;cursor:pointer}
+.links .ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+:root[data-theme="dark"] .links a:not(.ghost){color:#0b1020}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .links a:not(.ghost){color:#0b1020}}
+.links a:hover,.links button:hover{filter:brightness(1.08)}
+.links a:focus-visible,.links button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted);margin:-12px 0 20px}
+.rows{display:grid;gap:0;margin:0;padding:0;list-style:none;max-width:760px;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rows .d{font:400 12.5px/1.9 var(--font-mono);color:var(--muted);white-space:nowrap}
+.rows a{font-size:13.5px;white-space:nowrap}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px 24px;max-width:820px}
+.skills h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--muted)}
+.skills .tags{margin:0}
+.video{position:relative;aspect-ratio:16/9;max-width:880px;margin:0 0 20px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gallery button{all:unset;cursor:zoom-in;display:block;border-radius:8px;overflow:hidden;background:var(--surface);border:1px solid var(--line);aspect-ratio:4/3}
+.gallery button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.gallery button:hover img{transform:scale(1.04)}
+.gallery .hero{grid-column:1/-1;aspect-ratio:16/8}
+.lb{position:fixed;inset:0;background:rgba(8,10,12,.88);display:none;align-items:center;justify-content:center;padding:24px;z-index:10;cursor:zoom-out}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:6px}
+@media (max-width:820px){
+  html,body{height:auto}
+  .app{display:block;height:auto}
+  .rail{border-right:0;border-bottom:1px solid var(--line);padding:16px 16px 8px;max-height:52vh}
+  .timeline{overflow:auto;display:block}
+  .timeline li{display:block}
+  .timeline li:not(.grp){height:46px}
+  .item{height:46px}
+  .legend{display:flex}
+  .stage{overflow:visible;padding:24px 16px 40px}
+  .rows li{grid-template-columns:1fr;gap:0}
+}
+@media print{
+  html,body{height:auto;background:#fff;color:#000}
+  .rail,.lb,.noprint{display:none!important}
+  .app{display:block;height:auto}
+  .stage{overflow:visible;padding:0}
+  .card{animation:none;max-width:none;break-inside:auto;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid #ccc}
+  .card h2{font-size:22px}
+  .lead,.intro p{font-size:13px}
+  .points li,.rows li{font-size:12px}
+  .gallery{grid-template-columns:1fr 1fr 1fr}
+  .gallery button:not(.hero),.video{display:none}
+  .gallery .hero{grid-column:auto;aspect-ratio:4/3}
+  .links a{background:none;color:#000;padding:0;min-height:0}
+}
+</style>
+<div class="lb" id="lb" role="dialog" aria-label="Enlarged image"><img id="lbimg" alt=""></div>
+
+<script>
+{
+var GROUPS={now:"Now · DNA Systems",kick:"Kickmaker · 2019 to 2025",before:"Before and alongside"};
+
+var P=[
+{id:"benchmark",group:"now",kind:"project",when:"Nov 2026",short:"Physics engine benchmark",role:"Independent study",
+ title:"Physics engine benchmark for contact-rich robotics",
+ lead:"Which physics engine can be trusted when a digital twin has to reproduce contact forces, not just motion? I compared PhysX, Newton, MuJoCo and Alloy on two hard cases, on an RTX 5090 and an RTX 4080.",
+ points:["Case 1: soft cables lifting a 5 kg bar.","Case 2: robotic screwdriving on an M16 nut against the ISO 16047 torque/clamp-force law, about 180 runs.","Full thread contact simulated offline at 2.4 kHz, then calibrated into a reduced helical joint that runs at 120 Hz, the control rate.","At 120 Hz, MuJoCo on CPU and Newton with MuJoCo-Warp hold the torque/clamp-force law within 0.3 %; PhysX misses it by 80 %.","A ball-clutch model reproduces the alternating wrist torque of a real screwdriver (-8.7 to +3.5 N·m, about 11 Hz) at 17 times the speed."],
+ tags:["PhysX","Newton","MuJoCo","Warp","Isaac Sim","Contact modeling","Calibration"]},
+{id:"roscon-strasbourg",group:"now",kind:"milestone",when:"17–20 Nov 2025",short:"ROSCon France, Strasbourg",role:"Talk",
+ title:"ROSCon France 2025: imitation learning through ROS 2",
+ lead:"Second talk at ROSCon France, on teaching a Franka Emika Panda to stack cubes by imitation in Isaac Sim.",
+ points:["Compared two ways of recording demonstrations: driven directly in Isaac Sim with an Xbox controller, and routed through ROS 2 and ros2_control before reaching Isaac Sim.","Going through ros2_control means the demonstration uses the real robot drivers, even in simulation, which keeps it closer to the real robot.","Result: smoother demonstrations and better training."],
+ tags:["Isaac Sim","ROS 2","ros2_control","Franka Panda","Imitation learning"]},
+{id:"dijon",group:"now",kind:"milestone",when:"2025",short:"Business Industries, Dijon",role:"Panel",
+ title:"Digital twins and AI panel, Salon Business Industries Dijon",
+ lead:"Televised round table on digital twins and AI for industry, at the Business Industries trade show in Dijon.",
+ points:["Spoke about what a digital twin brings to industrial companies when it stays connected to the real control stack, and where AI fits in."],
+ tags:["Digital twin","AI","Industry"]},
+{id:"dna-systems",group:"now",kind:"project",ongoing:true,when:"2025 → now",short:"DNA Systems",role:"Founder",
+ title:"DNA Systems",
+ lead:"My company. I deploy digital twin technology from ideation and design to production, with the twin connected to the client's real control stack.",
+ points:["Twins that talk to the machine's own controllers: TwinCAT/ADS, Modbus TCP, OPC-UA and EtherNet/IP.","AI agents and a skills library on top of the delivered twin, so a client can run and extend it themselves, in the cloud or on local hardware (RTX workstations, DGX Spark class machines).","NDA-compliant AI setup: local LLM inference for sensitive project data, routed with n8n, and cloud models only on anonymized questions.","Business development: ROSCon France, the Business Industries panel in Dijon, prospecting at NVIDIA GTC Berlin (October 2026). Registered the DNA Systems trademark and launched the company website."],
+ tags:["Isaac Sim","OpenUSD","TwinCAT","Python","Local LLM","n8n"]},
+{id:"special-machine",group:"now",kind:"project",ongoing:true,when:"2025 → now",short:"Special machine digital twin",role:"Lead engineer",
+ title:"Digital twin of a special industrial machine",
+ lead:"Lead engineer on the digital twin of a special machine for a confidential industrial client: a 6-axis robot on a linear axis, driven by an industrial PLC. The twin supports the design phase today and will be used to train operators next.",
+ points:["Digital twin: Isaac Sim 5.1/6.0 model with one PhysX articulation (linear axis plus a 6-axis Universal Robots arm), collision-group filtering, and a modeled industrial vision chain with real camera and lens parameters.","Control integration: Beckhoff industrial PC running TwinCAT 3, with an ADS/pyads bridge to Isaac Sim (RPC methods, typed structures). ROS 2 for the robot joints, ADS for the linear axis, RTDE and PROFINET links to the robot.","Teleoperation: VR with Meta Quest 3, CloudXR and OpenXR, camera views in the scene, and proportional joystick control through an industrial radio remote over EtherNet/IP and EtherCAT.","Functional safety per ISO 13849: SS1, SBC and STO sequence on a vertical axis, light curtains and safety laser scanners over FSoE, and a three-layer restart logic that protects anyone inside the machine.","Drive sizing for a pinion-rack vertical axis, including regenerative braking.","GitLab mono-repo with submodules and Git LFS for USD assets, CI/CD, and Docker build pipelines for TwinCAT, Isaac Sim and URSim."],
+ tags:["Isaac Sim","TwinCAT 3","Universal Robots","ROS 2","CloudXR","FSoE","ISO 13849"]},
+{id:"lycheeai",group:"now",kind:"milestone",when:"20 Aug 2025",short:"Video with LycheeAI",role:"Video",
+ title:"Isaac Sim tutorial with LycheeAI",
+ lead:"A YouTube tutorial made with LycheeAI: a UR10e with a gripper, controlled with ROS 2 and MoveIt in Isaac Sim.",
+ points:["Published on the LycheeAI channel as “Isaac Sim Tutorial: UR10e with Gripper with ROS2 MoveIt (ft. Quentin)”."],
+ video:"94MyRCj6lPI",
+ links:[{href:"https://youtu.be/94MyRCj6lPI",label:"Open on YouTube"}],
+ tags:["Isaac Sim","UR10e","ROS 2","MoveIt"]},
+{id:"nvidia-livestream",group:"now",kind:"milestone",when:"18 Jul 2025",short:"NVIDIA livestream",role:"Livestream",
+ title:"NVIDIA livestream: Real2Sim teleoperation with ROS 2 and Isaac Sim",
+ lead:"A livestream with NVIDIA on teleoperating a robot from the real world into simulation, as preparation for GR00T Mimic.",
+ points:["Streamed as “Real2Sim Teleoperation With ROS 2 and Isaac Sim – Preparing for GR00T Mimic”."],
+ video:"z7KdHGkUTNE",
+ links:[{href:"https://www.youtube.com/watch?v=z7KdHGkUTNE",label:"Open on YouTube"}],
+ tags:["NVIDIA","Isaac Sim","ROS 2","Teleoperation","GR00T"]},
+
+{id:"rhoda",group:"kick",kind:"project",when:"About 8 months",short:"Rhoda, motion capture",role:"Robotics engineer",
+ title:"Human motion capture for a humanoid robot startup",
+ lead:"A recording setup that captures human movement and turns it into ROS 2 commands to drive a humanoid by retargeting.",
+ points:["Compared suppliers and tested several solutions before choosing the hardware: camera-based motion capture, and an Xsens suit with Manus Metagloves.","Set up the mocap PC and recording software, and converted the captured motion into ROS 2 vectors.","Tested retargeting of recorded Xsens motion on a humanoid in Isaac Sim.","Co-designed a complete multi-camera recording structure."],
+ tags:["Mocap","Xsens","Manus Metaglove","ROS 2","Isaac Sim","Retargeting"]},
+{id:"joker",group:"kick",kind:"project",when:"2024 → 2025",short:"Joker, joint test bench",role:"System architect, technical lead",
+ title:"Joker: test bench for robot joints",
+ lead:"A bench that characterizes any joint from 1 to 6 degrees of freedom, whether you built it or want to check an off-the-shelf one against its datasheet.",
+ points:["Measures accuracy, torque, force, position, speed, acceleration, and motor and driver current. Works with any control interface (Modbus, EtherCAT, analog), with direct motor control when there is no driver.","Beckhoff PLC at the core, with two force/torque sensors (under the first joint and at the end effector), 8 motion capture cameras, temperature and vibration sensors, all on ROS 2 and the PLC fieldbus.","Four test types, using mechanical fixtures to block the joint, vary the force at the end effector, or move it by hand.","I designed the architecture, selected the sensors and compute, led PLC and PC development, and wrote the specification. A Bpifrance R&D project with the ISIR robotics lab in Paris, so every choice had to be justified.","Built in collaboration with the French robotics companies Pollen Robotics, Enchanted Tools and Orthopus, with test campaigns on their actuators."],
+ tags:["Beckhoff PLC","ROS 2","Force/torque","Motion capture","EtherCAT","Bpifrance"]},
+{id:"roscon-nantes",group:"kick",kind:"milestone",when:"2024",short:"ROSCon France, Nantes",role:"Talk",
+ title:"ROSCon France 2024: SIL/HIL with Isaac Sim",
+ lead:"First ROSCon France talk, drawn from the LLIW project: what a software-in-the-loop and hardware-in-the-loop workflow with Isaac Sim brings to a real robot cell.",
+ points:["Testing the robot stack in Isaac Sim before the real cell, then switching to the real hardware with the same ROS 2 stack."],
+ video:"P0TXSQF3Z0c",
+ links:[{href:"https://youtu.be/P0TXSQF3Z0c",label:"Open on YouTube"}],
+ tags:["Isaac Sim","ROS 2","SIL/HIL","UR12"]},
+{id:"lliw",group:"kick",kind:"project",when:"2022 → mid-2024",short:"LLIW, learning robot cell",role:"Robotics lead",
+ title:"LLIW: a robot cell that learns from an operator",
+ lead:"An 18-month R&D project: a robotic workstation that learns assembly, gluing and screwing tasks by watching an operator at the station. I was responsible for the whole robotics side.",
+ points:["UR12 cobot with an automatic tool changer; I designed the mechanical and mechatronic setup and the communication inside and outside the UR ecosystem (EtherCAT, Modbus).","Full ROS 2 stack: ros2_control, MoveIt with several planners, collision avoidance, and the exchange between the AI/vision side and the robot.","My first work in Isaac Sim (version 4 at the time), to test the robot before the real one. It led to my talk at ROSCon France in Nantes.","Ubuntu and Docker environment, GitLab CI/CD, standard development workstations; Intel RealSense D435i drivers integrated for the AI team.","Wrote all the deliverables for Bpifrance, which co-funded the project, and prepared the patent application."],
+ tags:["UR12","ROS 2","MoveIt","Isaac Sim","EtherCAT","Docker","GitLab CI/CD"]},
+{id:"container-washing",group:"kick",kind:"project",when:"After the cost-down study",short:"Lean study, container washing",role:"Lean robotics consultant",
+ title:"Automating a reusable container washing line",
+ lead:"A startup runs washing plants for reusable food containers (school canteens, companies, public catering) after the EU ban on single-use packaging. Everything except the washer was manual.",
+ points:["Timed every workstation and listed every movement of each operator, then followed the lean robotics method to compare the manual line with partially and fully automated versions.","Budgeted each station with difficulty coefficients that separate existing automation from what would need R&D.","Deliverables: an end-to-end implementation plan including storage; for each station a budget with error margins, candidate hardware, and the time gained or lost.","Stations covered: handling, pre-washing, automated storage with autonomous pallet transporters, and vision quality control at the washer output."],
+ tags:["Lean robotics","Time study","Budgeting","Machine vision","AMR"]},
+{id:"bike-parking",group:"kick",kind:"project",when:"After the roll sorting robot",short:"Cost-down, bike parking",role:"Industrialization study",
+ title:"Cost-down and production scaling of an automated bike parking",
+ lead:"A large mechatronic system: users leave a bike in a bay and a robot moves it into automated storage. I did not design it; I studied how to produce it for less.",
+ points:["Started from the full CAD and PLC software, about 1,000 parts. Asked suppliers across Europe for quotes, and ran a tender with automation integrators.","Studied three volume scenarios, 3, 10 and 50 machines a year, with the cost reductions possible on mechanical parts and on automation (motors, PLC, robot).","For each scenario, sized the assembly workforce and planned the workshop or warehouse layout."],
+ tags:["Cost-down","Supplier quotes","Tender","Production layout"]},
+{id:"trunks",group:"kick",kind:"project",when:"Sep 2020 → Jan 2022",short:"Aluminium trunk range",role:"Mechanical designer",
+ title:"Aluminium trunk range",
+ lead:"A whole range of products for a major luxury brand, inspired by the brand's archives, from prototypes to industrialization.",
+ points:["Modeled every component in close collaboration with the design team.","Visited the workshops and worked with the craftsmen to understand how the products are made and assembled.","The range is now industrialized and on sale."],
+ tags:["SolidWorks","Product design","Industrialization"]},
+{id:"roll-sorting",group:"kick",kind:"project",when:"Sep 2020",short:"Roll sorting robot",role:"Proof of concept, 5 days",
+ title:"Roll sorting robot",
+ lead:"Built in 5 days: a cobot that sorts rolls of labels. A proof of concept, not meant for production as it was.",
+ points:["A camera above the area scans it to find the rolls.","The robot approaches each roll and reads its QR code, which tells it where the roll goes.","It picks the roll with 4 suction cups and moves it to the sorting area, then repeats for the next roll."],
+ tags:["Cobot","Machine vision","QR code","Suction cups"],
+ images:[["roll-wide","The sorting cell"],["roll-1","Cobot and sorting table"],["roll-2","Four suction cup gripper"],["roll-3","Camera view of the rolls"],["roll-4","The cell with its camera mast"],["roll-5","Vision software reading the rolls"]]},
+{id:"defilming",group:"kick",kind:"project",when:"Mar → Sep 2020",short:"Pallet defilming machine",role:"Machine design and PLC",
+ title:"Automatic pallet defilming",
+ lead:"Six months to develop a machine that removes the plastic film from pallets automatically, installed on a logistics site.",
+ points:["4 vacuum units on 2 Cartesian axes attach to one face of the pallet.","A 6-axis robot with a thermal stripper cuts the film on that face.","Once cut, the vacuum units move around the pallet and unroll the film, then blow air to eject it.","Sequences programmed and simulated on a Festo PLC with CODESYS."],
+ tags:["Festo PLC","CODESYS","Yaskawa","Cartesian axes","Special machine"],
+ images:[["defilm-5","The machine on site"],["defilm-ui","Simulation of the sequences, Festo PLC with CODESYS"],["defilm-tall","Robot and vacuum column"],["defilm-1","Six-axis robot"],["defilm-2","Vacuum units"],["defilm-3","Cartesian axes"],["defilm-4","Cabling and pneumatics"]]},
+{id:"riot-trunk",group:"kick",kind:"project",when:"2019 → 2021",short:"Riot Games trophy trunk",role:"Lead engineer",
+ title:"Animated trophy trunk, Riot Games World Championship",
+ lead:"Lead engineer on a trunk that carries and showcases the 35 kg, 80 cm championship trophy on a live stage, built for a major event production studio to the standard of a luxury brand. Four months of development with the design team.",
+ points:["5 QHD 34″ screens, 2,016 addressable RGB LEDs (WS2813), 30 COB LEDs of 10 W, a 24 V 150 W DC motor and a fogger.","Driven over Art-Net by a custom PCB, 5 Raspberry Pis and a mini PC.","Two operating modes: stage mode (Art-Net) and standalone mode (web app).","Used in Paris (2019), Shanghai (2020) and Reykjavik (2021)."],
+ video:"6QDWbKnwRcc?start=487",
+ links:[{href:"https://youtu.be/6QDWbKnwRcc?t=487",label:"Open on YouTube"}],
+ tags:["Art-Net","Raspberry Pi","Custom PCB","LED","Stage mechatronics"],
+ images:[["riot-hero","The trunk on stage with the trophy"],["riot-ceremony","Opening ceremony"],["riot-1","Rehearsal"],["riot-2","Wiring the trunk"],["riot-3","Testing the LEDs"],["riot-4","Setup with the control laptop"]]},
+
+{id:"veronique-beland",group:"before",kind:"project",ongoing:true,when:"2018 → now",short:"Véronique Béland, art installations",role:"Mechatronic design",
+ title:"Robotic art installations with Véronique Béland",
+ lead:"A long collaboration with the artist Véronique Béland: I design the mechatronics of her generative installations, help develop her other systems, and maintain the works.",
+ points:["L\u2019Archéosténographe (2024–2025, with Julie Hétu): a robotized stenotype transcribes in real time the myths an AI tells aloud, in a script of Paleolithic-style symbols.","S\u2019affranchir, le poids des mots (2025, Musée de La Poste): the system measures the ink a visitor used to write a postcard, then a robot arm stamps the card with a generative drawing and writes the weight of the ink in words.","En sortie, le scientifique de l\u2019espace (2023, with the CNES Observatoire de l\u2019Espace): a robot arm, housed in the flight case of an old CNES satellite, redraws with a felt pen the spacecraft designs a neural network generates, and advances its paper roll on its own after each drawing.","Helped develop her other systems, starting with the mechanized piano of AWAB.","Maintain all these works, and install her shows when she cannot attend."],
+ links:[{href:"https://veroniquebeland.art/archeostenographe",label:"L\u2019Archéosténographe"},{href:"https://veroniquebeland.art/poids-mots",label:"Le poids des mots"},{href:"https://veroniquebeland.art/scientifique-espace",label:"Le scientifique de l\u2019espace"}],
+ tags:["Robot arm","Mechatronics","Generative art","Installation","Maintenance"],
+ images:[["beland","AWAB, mechanized piano and installation"]]},
+{id:"fly-counter",group:"before",kind:"project",when:"2018",short:"Fly counting device",role:"First engineering project",
+ title:"Black soldier fly counting device",
+ lead:"My first project as an engineer, for a company that makes flour from black soldier fly larvae.",
+ points:["The company wanted to count the flies moving from the pupae box to the lit box, through 4 tubes.","Inside each tube: a 34-lane optical sensor with one photoresistor per lane, taken from a line-follower robot and read by an Arduino through multiplexing.","I prepared the patent application."],
+ tags:["Arduino","Multiplexing","Photoresistors","Patent"]}
+];
+
+var ABOUT={
+ intro:["I’m a senior robotics and mechatronics engineer based in Strasbourg. I build industrial digital twins in NVIDIA Isaac Sim that stay connected to the real control stack (PLC, ROS 2, safety), and I check them against the real hardware.","Before simulation, I built the machines themselves: special machines, stage mechatronics, test benches and robot cells, first as mechanical then robotics technical lead at Kickmaker for six years. Eight years of heavy SolidWorks simulation taught me to model a system so it behaves like the real one at the lowest compute cost. Since 2025, I run my own company, DNA Systems."],
+ highlights:["Two-time ROSCon France speaker (Nantes 2024, Strasbourg 2025), plus an NVIDIA livestream on Real2Sim teleoperation and a tutorial with LycheeAI.","Digital twins wired to real controllers: Beckhoff TwinCAT over ADS, PROFINET, EtherNet/IP, OPC-UA and ROS 2.","Technical lead on two Bpifrance-funded R&D projects, one of them with the ISIR robotics lab in Paris.","Physics engine benchmark showing which engines hold real contact laws at control rate (MuJoCo and Newton within 0.3 %, PhysX off by 80 %)."],
+ talks:[["17–20 Nov 2025","ROSCon France, Strasbourg: imitation learning with a Franka Panda, Isaac direct control vs ROS 2 and ros2_control",null],["20 Aug 2025","LycheeAI video: Isaac Sim tutorial, UR10e with gripper, ROS 2 and MoveIt","https://youtu.be/94MyRCj6lPI"],["18 Jul 2025","NVIDIA livestream: Real2Sim teleoperation with ROS 2 and Isaac Sim, preparing for GR00T Mimic","https://www.youtube.com/watch?v=z7KdHGkUTNE"],["2025","Business Industries, Dijon: TV panel on digital twins and AI",null],["2024","ROSCon France, Nantes: LLIW and the gains of SIL/HIL with Isaac Sim","https://youtu.be/P0TXSQF3Z0c"]],
+ career:[["2025 → now","DNA Systems, founder, industrial digital twins. Strasbourg"],["2019 → 2025","Kickmaker, technical lead, mechanical then robotics. Paris"],["2021 → now","Self-employed artwork designer. Poitiers"],["2017 → now","Fablab AY128 administrator: 2,000 m², 2 full-time staff. Poitiers"],["2018 → 2019","Astek, consulting engineer. Paris"],["2013 → 2015","Reselec France (SAS), entrepreneur. Lyon"]],
+ skills:[["Simulation",["Isaac Sim 4.x to 6.x","OpenUSD","PhysX","Newton","MuJoCo","Warp","URSim","SolidWorks Simulation"]],["Robotics",["ROS 2","ros2_control","MoveIt","Universal Robots","Yaskawa","Motion capture","Force/torque","Machine vision"]],["Controls and software",["TwinCAT 3","CODESYS","IEC 61131","Python","C++","Docker","GitLab CI/CD","Fast DDS"]],["Safety and AI",["ISO 13849","FSoE","Local LLMs","vLLM","n8n"]]],
+ education:[["2017","Master 2 Robotics, Faculty of Applied Sciences, Poitiers"],["2013","DUT Mechanical Engineering and Production, IUT Lyon"],["Languages","French (native), English (professional)"]]
+};
+
+var tl=document.getElementById("timeline"),stage=document.getElementById("stage"),me=document.getElementById("me");
+var lb=document.getElementById("lb"),lbimg=document.getElementById("lbimg");
+var current=null,buttons=[];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function list(cls,arr){var u=el("ul",cls);arr.forEach(function(x){u.appendChild(el("li",null,x))});return u}
+
+var lastGroup=null;
+P.forEach(function(p,i){
+  if(p.group!==lastGroup){lastGroup=p.group;var g=el("li","grp");g.setAttribute("aria-hidden","true");
+    var parts=GROUPS[p.group].split(" · ");g.appendChild(el("b",null,parts[0]));if(parts[1])g.appendChild(document.createTextNode(" · "+parts[1]));tl.appendChild(g);}
+  var li=el("li"),b=el("button","item");
+  b.type="button";b.dataset.kind=p.kind;if(p.group!=="now")b.dataset.old="1";
+  b.appendChild(el("span","node"));
+  var t=el("span","txt"),h=el("span","what",p.short);
+  if(p.ongoing)h.appendChild(el("span","live"));
+  t.appendChild(el("span","when",p.when));t.appendChild(h);b.appendChild(t);
+  b.addEventListener("mouseenter",function(){show(p.id)});
+  b.addEventListener("focus",function(){show(p.id)});
+  b.addEventListener("click",function(){show(p.id);if(window.innerWidth<=820)stage.scrollIntoView({behavior:"smooth"})});
+  b.addEventListener("keydown",function(e){
+    var n=e.key==="ArrowDown"?i+1:e.key==="ArrowUp"?i-1:null;
+    if(n===-1){e.preventDefault();me.focus();return}
+    if(n!=null&&n<P.length){e.preventDefault();buttons[n].focus();}
+  });
+  buttons.push(b);li.appendChild(b);tl.appendChild(li);
+});
+me.addEventListener("click",function(){show("about")});
+me.addEventListener("keydown",function(e){if(e.key==="ArrowDown"){e.preventDefault();buttons[0].focus()}});
+
+function aboutCard(){
+  var c=el("article","card");
+  var m=el("p","meta");m.appendChild(el("span",null,"Strasbourg, France"));m.appendChild(el("span",null,"On site or remote"));c.appendChild(m);
+  c.appendChild(el("h2",null,"Digital twins that behave like the real machine"));
+  var intro=el("div","intro");ABOUT.intro.forEach(function(x){intro.appendChild(el("p",null,x))});c.appendChild(intro);
+  var l=el("div","links");
+  var a1=el("a",null,"Email me");a1.href="mailto:quentin@dnasystems.io";l.appendChild(a1);
+  var a2=el("a","ghost","LinkedIn");a2.href="https://www.linkedin.com/in/quentindeyna/";a2.target="_blank";a2.rel="noopener";l.appendChild(a2);
+  c.appendChild(l);
+  c.appendChild(el("h3",null,"Highlights"));c.appendChild(list("points",ABOUT.highlights));
+  c.appendChild(el("h3",null,"Talks and media"));
+  var r=el("ul","rows");ABOUT.talks.forEach(function(t){var li=el("li");li.appendChild(el("span","d",t[0]));var s=el("span",null,t[1]+" ");
+    if(t[2]){var a=el("a",null,"Watch");a.href=t[2];a.target="_blank";a.rel="noopener";s.appendChild(a)}li.appendChild(s);r.appendChild(li)});c.appendChild(r);
+  c.appendChild(el("h3",null,"Experience"));
+  var r2=el("ul","rows");ABOUT.career.forEach(function(t){var li=el("li");li.appendChild(el("span","d",t[0]));li.appendChild(el("span",null,t[1]));r2.appendChild(li)});c.appendChild(r2);
+  c.appendChild(el("h3",null,"Skills"));
+  var sk=el("div","skills");ABOUT.skills.forEach(function(g){var d=el("div");d.appendChild(el("h4",null,g[0]));d.appendChild(list("tags",g[1]));sk.appendChild(d)});c.appendChild(sk);
+  c.appendChild(el("h3",null,"Education and languages"));
+  var r3=el("ul","rows");ABOUT.education.forEach(function(t){var li=el("li");li.appendChild(el("span","d",t[0]));li.appendChild(el("span",null,t[1]));r3.appendChild(li)});c.appendChild(r3);
+  return c;
+}
+
+function projectCard(p){
+  var c=el("article","card");
+  var m=el("p","meta");m.appendChild(el("span",null,p.when));m.appendChild(el("span",null,p.role));
+  m.appendChild(el("span",null,GROUPS[p.group].replace(" · "," ")));c.appendChild(m);
+  c.appendChild(el("h2",null,p.title));
+  c.appendChild(el("p","lead",p.lead));
+  if(p.video){var v=el("div","video");var f=document.createElement("iframe");
+    f.src="https://www.youtube-nocookie.com/embed/"+p.video;f.title=p.title;f.loading="lazy";
+    f.allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen";f.allowFullscreen=true;
+    f.referrerPolicy="strict-origin-when-cross-origin";v.appendChild(f);c.appendChild(v)}
+  c.appendChild(list("points",p.points));
+  if(p.links){var l=el("div","links");p.links.forEach(function(k){var a=el("a",null,k.label);a.href=k.href;a.target="_blank";a.rel="noopener";l.appendChild(a)});c.appendChild(l)}
+  c.appendChild(list("tags",p.tags));
+  if(p.images){
+    var g=el("div","gallery");
+    p.images.forEach(function(im,k){
+      var bt=el("button",k===0?"hero":"");bt.type="button";bt.setAttribute("aria-label","Enlarge: "+im[1]);
+      var img=document.createElement("img");img.src="img/"+im[0]+".jpg";img.alt=im[1];img.loading=k===0?"eager":"lazy";
+      bt.appendChild(img);bt.addEventListener("click",function(){lbimg.src=img.src;lbimg.alt=im[1];lb.classList.add("open")});
+      g.appendChild(bt);
+    });
+    c.appendChild(g);
+  }
+  return c;
+}
+
+function show(id){
+  if(id===current)return;
+  var p=null;P.forEach(function(x){if(x.id===id)p=x});
+  if(!p)id="about";
+  current=id;
+  me.classList.toggle("on",id==="about");
+  buttons.forEach(function(b,k){b.classList.toggle("on",P[k].id===id)});
+  stage.replaceChildren(p?projectCard(p):aboutCard());stage.scrollTop=0;
+  try{history.replaceState(null,"",id==="about"?location.pathname+location.search:"#"+id)}catch(e){}
+}
+
+window.addEventListener("beforeprint",function(){
+  var all=[aboutCard()];P.forEach(function(p){all.push(projectCard(p))});
+  stage.replaceChildren.apply(stage,all);
+});
+window.addEventListener("afterprint",function(){var c=current;current=null;show(c)});
+window.addEventListener("hashchange",function(){show(location.hash.slice(1)||"about")});
+lb.addEventListener("click",function(){lb.classList.remove("open")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")lb.classList.remove("open")});
+show(location.hash.slice(1)||"about");
+}
+</script>
+</body>
+</html>
